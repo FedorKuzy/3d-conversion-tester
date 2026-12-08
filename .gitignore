@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.vscode/
+~$*
+.~lock.*
+report.html
+Документация.docx
+Презентация.pptx
+Шпаргалка_и_объяснение_проекта_для_меня.docx
+diagrams/
