@@ -63,6 +63,8 @@ def generate_all():
     np.random.seed(42)
     valid.vertices += np.random.normal(0, 0.0001, valid.vertices.shape)
     valid.export("models/valid/flange_valid.stl")
+    valid.export("models/valid/flange_valid.ply")
+    valid.export("models/valid/flange_valid.off")
 
     no_hole = trimesh.creation.cylinder(radius=25.0, height=12.0, sections=64)
     no_hole.export("models/defective/flange_no_hole.stl")

@@ -1,16 +1,25 @@
+from pathlib import Path
 import numpy as np
 import trimesh
 from scipy.spatial import cKDTree
 
+SUPPORTED_FORMATS = (".obj", ".stl", ".ply", ".off")
 SCALE_TOLERANCE = 0.001
 VOLUME_AREA_TOL_PCT = 0.5
 HAUSDORFF_TOL_MM = 0.15
 
 
 def load_mesh(path):
-    mesh = trimesh.load(str(path), force="mesh")
+    file_path = Path(path)
+    ext = file_path.suffix.lower()
+    if ext not in SUPPORTED_FORMATS:
+        allowed = ", ".join(SUPPORTED_FORMATS)
+        raise ValueError(f"Формат '{ext}' не поддерживается. Доступные форматы: {allowed}.")
+    if not file_path.exists():
+        raise ValueError(f"Файл '{file_path}' не найден.")
+    mesh = trimesh.load(str(file_path), force="mesh")
     if not isinstance(mesh, trimesh.Trimesh) or len(mesh.vertices) == 0 or len(mesh.faces) == 0:
-        raise ValueError(f"Файл '{path}' не содержит 3D-геометрии.")
+        raise ValueError(f"Файл '{file_path}' не содержит 3D-геометрии.")
     return mesh
 
 

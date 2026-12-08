@@ -4,6 +4,7 @@ from pathlib import Path
 from src.metrics import (
     load_mesh,
     evaluate_model,
+    SUPPORTED_FORMATS,
     SCALE_TOLERANCE,
     VOLUME_AREA_TOL_PCT,
     HAUSDORFF_TOL_MM,
@@ -93,10 +94,12 @@ def check_builtin_models():
     for folder in ["valid", "defective"]:
         folder_path = ROOT_DIR / "models" / folder
         if folder_path.exists():
-            test_files.extend(sorted(folder_path.glob("*.stl")))
+            for path in sorted(folder_path.iterdir()):
+                if path.is_file() and path.suffix.lower() in SUPPORTED_FORMATS:
+                    test_files.append(path)
 
     if not test_files:
-        print("Не найдены тестовые STL-файлы в папке models/. Сначала запустите generate_models.py.")
+        print("Не найдены тестовые 3D-файлы в папке models/. Сначала запустите generate_models.py.")
         return
 
     ref_mesh = load_mesh(DEFAULT_REF)
@@ -114,14 +117,15 @@ def check_builtin_models():
 
 
 def interactive_menu():
+    formats_list = " / ".join(SUPPORTED_FORMATS)
     print("================================================================")
-    print("Проверка корректности конвертации 3D-моделей (OBJ -> STL)")
+    print("Проверка корректности конвертации 3D-моделей (OBJ, STL, PLY, OFF)")
     print("================================================================")
 
     while True:
         print()
         print("1 - Проверить встроенные тестовые модели")
-        print("2 - Проверить два своих файла (.obj / .stl)")
+        print(f"2 - Проверить два своих файла ({formats_list})")
         print("0 - Выход")
 
         try:
@@ -134,8 +138,8 @@ def interactive_menu():
             check_builtin_models()
         elif choice == "2":
             try:
-                ref_input = input("Путь к эталонной модели (.obj/.stl): ").strip().strip('"')
-                test_input = input("Путь к проверяемой модели (.obj/.stl): ").strip().strip('"')
+                ref_input = input(f"Путь к эталонной модели ({formats_list}): ").strip().strip('"')
+                test_input = input(f"Путь к проверяемой модели ({formats_list}): ").strip().strip('"')
             except (EOFError, KeyboardInterrupt):
                 print()
                 break

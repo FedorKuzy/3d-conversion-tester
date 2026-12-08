@@ -12,6 +12,7 @@ from src.metrics import (
     check_watertight,
     check_volume_and_area,
     check_hausdorff,
+    SUPPORTED_FORMATS,
     SCALE_TOLERANCE,
     VOLUME_AREA_TOL_PCT,
     HAUSDORFF_TOL_MM,
@@ -25,7 +26,9 @@ def discover_test_models():
     for folder in ["valid", "defective"]:
         folder_path = ROOT_DIR / "models" / folder
         if folder_path.exists():
-            models.extend(sorted(folder_path.glob("*.stl")))
+            for path in sorted(folder_path.iterdir()):
+                if path.is_file() and path.suffix.lower() in SUPPORTED_FORMATS:
+                    models.append(path)
     return models
 
 
